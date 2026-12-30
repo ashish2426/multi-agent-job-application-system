@@ -8,6 +8,20 @@ A production-structured, human-in-the-loop multi-agent job application assistant
 
 ---
 
+## Interface Preview
+
+Visual walkthrough of the **AetherApply 3D Studio** across all four stages of the workflow:
+
+| 1. 3D Studio & Application Workspace | 2. Compatibility Match & Research Sources |
+| :---: | :---: |
+| ![3D Studio & Application Workspace](docs/images/01-studio-3d-workspace.png) | ![Compatibility Match & Research Sources](docs/images/02-compatibility-match-and-sources.png) |
+
+| 3. Tailored Drafts & Claim Verification | 4. Application Pipeline Tracker |
+| :---: | :---: |
+| ![Tailored Drafts & Claim Verification](docs/images/03-tailored-drafts-and-verification.png) | ![Application Pipeline Tracker](docs/images/04-application-pipeline-tracker.png) |
+
+---
+
 ## Architecture
 
 The workflow is orchestrated as a **LangGraph `StateGraph`** sharing a typed `AgentState`:
@@ -60,6 +74,7 @@ multi-agent-job-application-system/
 ├── requirements.txt                # Python dependencies
 ├── .env.example                    # Environment variable template
 ├── .gitignore
+├── docs/images/                    # Interface preview screenshots
 ├── data/                           # Local SQLite database storage
 ├── src/
 │   ├── config/settings.py          # Pydantic Settings (Live vs Mock mode)
