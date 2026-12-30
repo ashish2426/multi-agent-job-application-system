@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AetherApply — Job Application Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Ambient Layered Color Aura & Subtle Grain -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-violet"></div>
+    <div class="orb orb-cyan"></div>
+    <div class="orb orb-coral"></div>
+    <div class="orb orb-emerald"></div>
+    <div class="noise-overlay"></div>
+  </div>
+
+  <!-- Floating Glass Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-cube" aria-hidden="true">
+          <span></span>
+        </div>
+        <div>
+          <div class="brand-name">AetherApply <span class="brand-tag">STUDIO</span></div>
+          <div class="brand-sub">Smart Job Application Assistant</div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" role="tablist" aria-label="Workspace Sections">
+        <button class="nav-pill active" data-tab="studio">
+          <span class="dot dot-violet"></span> Studio
+        </button>
+        <button class="nav-pill" data-tab="match">
+          <span class="dot dot-cyan"></span> Match &amp; Sources
+        </button>
+        <button class="nav-pill" data-tab="drafts">
+          <span class="dot dot-coral"></span> Drafts &amp; Audit
+        </button>
+        <button class="nav-pill" data-tab="tracker">
+          <span class="dot dot-emerald"></span> Tracker <span id="navAppCount" class="count-chip">0</span>
+        </button>
+      </nav>
+
+      <div class="status-cluster">
+        <span class="status-chip chip-cyan" id="searchBadge">Search: ...</span>
+        <span class="status-chip chip-violet" id="llmBadge">LLM: ...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Interactive 3D Hero Stage -->
+    <section class="hero-stage tilt-card" id="heroStage">
+      <div class="hero-left">
+        <div class="hero-eyebrow">
+          <span class="pulse-ring"></span>
+          SMART 4-STEP APPLICATION ASSISTANT
+        </div>
+        <h1>
+          Create <span class="grad-text">Tailored, Verified</span> Job Applications in Minutes.
+        </h1>
+        <p class="hero-desc">
+          Upload your resume, enter a target role, and let four specialized assistants research the company, calculate your skill match, write personalized outreach, and verify every claim against your experience.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" id="heroQuickDemoBtn">
+            <span class="btn-shine"></span> Try Sample Profile &amp; Role
+          </button>
+          <button type="button" class="btn btn-glass" id="heroGoStudioBtn">
+            Start Application ↓
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-3d-viewport">
+        <canvas id="hero3dCanvas"></canvas>
+        <div class="viewport-hud">
+          <span class="hud-pill hud-v">Research</span>
+          <span class="hud-pill hud-c">Match</span>
+          <span class="hud-pill hud-o">Write</span>
+          <span class="hud-pill hud-e">Validate</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Color-Coded 3D Agent Choreography Strip -->
+    <section class="agents-strip" aria-label="AI Agents Pipeline">
+      <article class="agent-card agent-violet tilt-card" data-step="research_agent">
+        <div class="agent-glow"></div>
+        <div class="agent-head">
+          <span class="agent-num">01</span>
+          <span class="agent-state" id="state-research_agent">Ready</span>
+        </div>
+        <h3>Research Assistant</h3>
+        <p>Finds key role requirements, company insights, and verified sources.</p>
+      </article>
+
+      <article class="agent-card agent-cyan tilt-card" data-step="matcher_agent">
+        <div class="agent-glow"></div>
+        <div class="agent-head">
+          <span class="agent-num">02</span>
+          <span class="agent-state" id="state-matcher_agent">Ready</span>
+        </div>
+        <h3>Resume Matcher</h3>
+        <p>Compares your resume with the job and explains your compatibility score.</p>
+      </article>
+
+      <article class="agent-card agent-coral tilt-card" data-step="writer_agent">
+        <div class="agent-glow"></div>
+        <div class="agent-head">
+          <span class="agent-num">03</span>
+          <span class="agent-state" id="state-writer_agent">Ready</span>
+        </div>
+        <h3>Draft Writer</h3>
+        <p>Writes your tailored cover letter, outreach email, and LinkedIn note.</p>
+      </article>
+
+      <article class="agent-card agent-emerald tilt-card" data-step="validator_agent">
+        <div class="agent-glow"></div>
+        <div class="agent-head">
+          <span class="agent-num">04</span>
+          <span class="agent-state" id="state-validator_agent">Ready</span>
+        </div>
+        <h3>Fact Checker</h3>
+        <p>Verifies every claim against your resume so nothing is fabricated.</p>
+      </article>
+    </section>
+
+    <!-- TAB 1: STUDIO RUNNER -->
+    <section class="tab-panel active" id="tab-studio">
+      <!-- Sleek Control Ribbon -->
+      <div class="control-ribbon glass-panel">
+        <div class="control-group">
+          <label class="toggle-wrap" title="Masks email, phone, SSN, and street address before AI processing">
+            <input type="checkbox" id="optMaskPii" checked />
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Protect Personal Info</span>
+          </label>
+          <label class="toggle-wrap" title="Run offline without external web search or AI API calls">
+            <input type="checkbox" id="optForceMock" />
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Offline Demo Mode</span>
+          </label>
+        </div>
+
+        <div class="control-group">
+          <div class="inline-select">
+            <label for="optTone">Tone</label>
+            <select id="optTone">
+              <option value="professional">Professional</option>
+              <option value="enthusiastic">Enthusiastic</option>
+              <option value="concise">Concise</option>
+            </select>
+          </div>
+          <div class="inline-select">
+            <label for="optRevisions">Auto-Check</label>
+            <select id="optRevisions">
+              <option value="1" selected>1 Pass</option>
+              <option value="2">2 Passes</option>
+              <option value="0">Off</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-glass btn-sm" id="fillDemoBtn">Fill Sample Data</button>
+        </div>
+      </div>
+
+      <!-- Dual 3D Glass Workspace -->
+      <div class="studio-grid">
+        <!-- Candidate Card -->
+        <div class="glass-panel studio-card">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker kicker-cyan">STEP 01</span>
+              <h2>Candidate Profile &amp; Resume</h2>
+            </div>
+            <select id="savedCandidateSelect" class="compact-select" aria-label="Load Saved Candidate">
+              <option value="">New Candidate Profile</option>
+            </select>
+          </div>
+
+          <div class="dropzone" id="resumeDropzone">
+            <input type="file" id="resumeFileInput" accept=".pdf,.txt,.md" hidden />
+            <div class="dropzone-icon">PDF</div>
+            <div>
+              <strong>Upload your resume (PDF, TXT, or MD)</strong>
+              <span id="uploadStatusText">Drag and drop here, or click to browse your device</span>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="candName">Full Name *</label>
+              <input type="text" id="candName" placeholder="Alex Rivera" />
+            </div>
+            <div class="field">
+              <label for="candEmail">Email (Optional, protected)</label>
+              <input type="email" id="candEmail" placeholder="alex@example.com" />
+            </div>
+            <div class="field">
+              <label for="candHeadline">Headline</label>
+              <input type="text" id="candHeadline" placeholder="Senior Python & AI Engineer" />
+            </div>
+            <div class="field">
+              <label for="candYears">Years Experience</label>
+              <input type="number" id="candYears" min="0" max="60" step="0.5" value="3" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="candLocation">Location</label>
+            <input type="text" id="candLocation" placeholder="Remote / Austin, TX" />
+          </div>
+
+          <div class="field">
+            <label for="candSkills">Skills (comma-separated)</label>
+            <input type="text" id="candSkills" placeholder="Python, LangGraph, FastAPI, SQL, Docker, pytest" />
+          </div>
+
+          <div class="field">
+            <label for="candResume">Resume Content *</label>
+            <textarea id="candResume" rows="6" placeholder="Paste your resume text or upload a PDF above..."></textarea>
+          </div>
+        </div>
+
+        <!-- Job Target Card -->
+        <div class="glass-panel studio-card">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker kicker-violet">STEP 02</span>
+              <h2>Target Company &amp; Role</h2>
+            </div>
+            <span class="safety-badge">Manual Review Only</span>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="jobCompany">Company Name *</label>
+              <input type="text" id="jobCompany" placeholder="Stripe" />
+            </div>
+            <div class="field">
+              <label for="jobTitle">Job Title *</label>
+              <input type="text" id="jobTitle" placeholder="Senior AI Platform Engineer" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="jobUrl">Job Link (Optional)</label>
+              <input type="url" id="jobUrl" placeholder="https://company.com/careers/role" />
+            </div>
+            <div class="field">
+              <label for="jobLocation">Location (Optional)</label>
+              <input type="text" id="jobLocation" placeholder="Remote" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="jobDescription">Job Description (Optional — leave blank to research automatically)</label>
+            <textarea id="jobDescription" rows="9" placeholder="Paste responsibilities, required skills, and preferred qualifications..."></textarea>
+          </div>
+
+          <div class="launch-area">
+            <button type="button" class="btn btn-launch" id="runPipelineBtn">
+              <span class="btn-shine"></span>
+              <span id="runBtnLabel">Generate My Application</span>
+            </button>
+            <p class="launch-note">
+              Your drafts are saved privately for your review. Nothing is ever submitted automatically.
+            </p>
+          </div>
+
+          <div id="runFeedback" class="feedback-box hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MATCH & SOURCES -->
+    <section class="tab-panel" id="tab-match">
+      <div id="matchEmptyState" class="glass-panel empty-state">
+        <h3>No Match Analysis Loaded Yet</h3>
+        <p>Run the multi-agent pipeline in the Studio tab or select a saved application from the Tracker.</p>
+      </div>
+
+      <div id="matchContent" class="hidden">
+        <div class="match-top-grid">
+          <!-- 3D Score Dial Card -->
+          <div class="glass-panel score-hero-card tilt-card">
+            <div class="dial-shell">
+              <svg viewBox="0 0 160 160" class="score-svg">
+                <defs>
+                  <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#06B6D4" />
+                    <stop offset="50%" stop-color="#8B5CF6" />
+                    <stop offset="100%" stop-color="#10B981" />
+                  </linearGradient>
+                </defs>
+                <circle cx="80" cy="80" r="64" class="dial-bg" />
+                <circle cx="80" cy="80" r="64" class="dial-fg" id="scoreDialArc" />
+              </svg>
+              <div class="dial-center">
+                <span class="dial-value" id="scoreValue">0%</span>
+                <span class="dial-readiness" id="scoreReadiness">—</span>
+              </div>
+            </div>
+            <div class="score-meta">
+              <span class="panel-kicker kicker-cyan">MATCH SUMMARY</span>
+              <h2 id="matchRoleHeading">—</h2>
+              <p id="matchSummaryText"></p>
+              <div class="formula-pill" id="matchFormulaText"></div>
+            </div>
+          </div>
+
+          <!-- 4 Animated Breakdown Bars -->
+          <div class="glass-panel breakdown-card">
+            <span class="panel-kicker kicker-violet">SCORE BREAKDOWN</span>
+            <h3>How Your Score Was Calculated</h3>
+            <div id="breakdownBars" class="breakdown-bars"></div>
+          </div>
+        </div>
+
+        <div class="skills-split-grid">
+          <div class="glass-panel">
+            <h3>Matched Skills</h3>
+            <div id="matchedSkillsPills" class="pill-cloud"></div>
+            <h4 class="subhead">Candidate Strengths</h4>
+            <ul id="strengthsList" class="clean-list"></ul>
+          </div>
+          <div class="glass-panel">
+            <h3>Missing Skills</h3>
+            <div id="missingSkillsPills" class="pill-cloud"></div>
+            <h4 class="subhead">Gaps &amp; Recommendations</h4>
+            <ul id="gapsList" class="clean-list"></ul>
+          </div>
+        </div>
+
+        <div class="match-bottom-grid">
+          <div class="glass-panel">
+            <span class="panel-kicker kicker-violet">COMPANY &amp; ROLE BRIEF</span>
+            <h3>Research Intelligence</h3>
+            <p id="companySummaryText" class="body-copy"></p>
+            <p id="roleSummaryText" class="body-copy"></p>
+            <p id="applyDetailsText" class="body-copy muted-copy"></p>
+            <h4 class="subhead">Skill Evidence Matrix</h4>
+            <div class="table-scroll">
+              <table class="data-table" id="skillEvidenceTable">
+                <thead>
+                  <tr><th>Skill</th><th>Category</th><th>Status</th><th>Resume Evidence</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="glass-panel">
+            <span class="panel-kicker kicker-emerald">RESEARCH SOURCES</span>
+            <h3>Source Citations</h3>
+            <div id="citationsList" class="citations-stack"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DRAFTS & AUDIT -->
+    <section class="tab-panel" id="tab-drafts">
+      <div id="draftsEmptyState" class="glass-panel empty-state">
+        <h3>No Drafts Generated Yet</h3>
+        <p>Run the pipeline to generate your tailored cover letter, recruiter outreach, and Validator claim audit.</p>
+      </div>
+
+      <div id="draftsContent" class="hidden">
+        <div id="validationBanner" class="glass-panel validation-banner"></div>
+
+        <div class="drafts-grid">
+          <div class="glass-panel draft-editor-card">
+            <div class="draft-tabs">
+              <button class="subtab active" data-subtab="cover">Cover Letter</button>
+              <button class="subtab" data-subtab="email">Recruiter Email</button>
+              <button class="subtab" data-subtab="linkedin">LinkedIn Note</button>
+            </div>
+
+            <div class="draft-pane active" id="subtab-cover">
+              <textarea id="coverLetterOut" rows="15"></textarea>
+              <div class="draft-actions">
+                <button type="button" class="btn btn-glass btn-sm" id="copyCoverBtn">Copy Cover Letter</button>
+                <button type="button" class="btn btn-primary btn-sm" id="downloadCoverBtn">Download .txt</button>
+              </div>
+            </div>
+
+            <div class="draft-pane" id="subtab-email">
+              <textarea id="outreachEmailOut" rows="11"></textarea>
+              <div class="draft-actions">
+                <button type="button" class="btn btn-glass btn-sm" id="copyEmailBtn">Copy Email</button>
+              </div>
+              <h4 class="subhead">Key Talking Points</h4>
+              <ul id="talkingPointsList" class="clean-list"></ul>
+            </div>
+
+            <div class="draft-pane" id="subtab-linkedin">
+              <textarea id="linkedinNoteOut" rows="6"></textarea>
+              <div class="draft-actions">
+                <button type="button" class="btn btn-glass btn-sm" id="copyLinkedinBtn">Copy Note</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel audit-card">
+            <span class="panel-kicker kicker-emerald">FACT &amp; SOURCE CHECK</span>
+            <h3>Claim Verification</h3>
+            <div id="auditAlerts"></div>
+            <div class="table-scroll">
+              <table class="data-table" id="claimsAuditTable">
+                <thead>
+                  <tr><th>Claim</th><th>Status</th><th>Evidence / Source</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: APPLICATION TRACKER -->
+    <section class="tab-panel" id="tab-tracker">
+      <div class="kpi-row">
+        <div class="glass-panel kpi-tile kpi-v">
+          <span>Total Saved</span>
+          <strong id="kpiTotal">0</strong>
+        </div>
+        <div class="glass-panel kpi-tile kpi-e">
+          <span>Validated</span>
+          <strong id="kpiValidated">0</strong>
+        </div>
+        <div class="glass-panel kpi-tile kpi-c">
+          <span>Applied (Manual)</span>
+          <strong id="kpiApplied">0</strong>
+        </div>
+        <div class="glass-panel kpi-tile kpi-o">
+          <span>Interviewing</span>
+          <strong id="kpiInterviewing">0</strong>
+        </div>
+      </div>
+
+      <div class="glass-panel tracker-panel">
+        <div class="panel-header">
+          <div>
+            <span class="panel-kicker kicker-emerald">SAVED APPLICATIONS</span>
+            <h2>Application Tracker</h2>
+          </div>
+          <select id="trackerFilterSelect" class="compact-select" aria-label="Filter Applications">
+            <option value="All">All Statuses</option>
+          </select>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table" id="trackerTable">
+            <thead>
+              <tr>
+                <th>ID</th><th>Company</th><th>Role</th><th>Candidate</th><th>Match</th><th>Audit</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div id="trackerEditor" class="tracker-editor hidden">
+          <h4 id="trackerEditorTitle">Update Application</h4>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="trackerEditStatus">Status</label>
+              <select id="trackerEditStatus"></select>
+            </div>
+            <div class="field">
+              <label for="trackerEditNotes">Notes</label>
+              <input type="text" id="trackerEditNotes" placeholder="Add manual application notes..." />
+            </div>
+          </div>
+          <div class="draft-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="saveTrackerBtn">Save Update</button>
+            <button type="button" class="btn btn-glass btn-sm" id="inspectTrackerBtn">Load Into Match &amp; Drafts</button>
+            <button type="button" class="btn btn-danger btn-sm" id="deleteTrackerBtn">Delete</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
