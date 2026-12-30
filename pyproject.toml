@@ -1,7 +1,12 @@
 [project]
 name = "multi-agent-job-application-system"
-version = "0.1.0"
-description = "Multi-agent job application assistant powered by LangGraph, LangChain, OpenAI, Streamlit, SQLite, and Pydantic."
+version = "1.0.0"
+description = "Multi-agent job application assistant powered by LangGraph, LangChain, OpenAI, Tavily, SQLite, Streamlit, and a 3D Web Studio."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "Ashish Kumar" }
+]
 requires-python = ">=3.11"
 
 [tool.pytest.ini_options]
