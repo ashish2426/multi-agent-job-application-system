@@ -10,15 +10,14 @@ A production-structured, human-in-the-loop multi-agent job application assistant
 
 ## Interface Preview
 
-Visual walkthrough of the **AetherApply 3D Studio** across all four stages of the workflow:
+Visual walkthrough of the **AetherApply 3D Studio**:
 
-| 1. 3D Studio & Application Workspace | 2. Compatibility Match & Research Sources |
-| :---: | :---: |
-| ![3D Studio & Application Workspace](docs/images/01-studio-3d-workspace.png) | ![Compatibility Match & Research Sources](docs/images/02-compatibility-match-and-sources.png) |
+### Full Studio Overview & Live Agent Pipeline
+![AetherApply 3D Studio Overview](docs/images/aetherapply-studio-overview.png)
 
-| 3. Tailored Drafts & Claim Verification | 4. Application Pipeline Tracker |
+| Interactive 3D Multi-Agent Constellation | Candidate Resume & Target Role Workspace |
 | :---: | :---: |
-| ![Tailored Drafts & Claim Verification](docs/images/03-tailored-drafts-and-verification.png) | ![Application Pipeline Tracker](docs/images/04-application-pipeline-tracker.png) |
+| ![Interactive 3D Multi-Agent Constellation](docs/images/3d-agent-constellation.png) | ![Candidate Resume & Target Role Workspace](docs/images/candidate-and-role-workspace.png) |
 
 ---
 
